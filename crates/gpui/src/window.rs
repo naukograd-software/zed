@@ -7991,6 +7991,20 @@ impl Window {
             .push((action, Box::new(listener)));
     }
 
+    /// Turns accessibility on for this window as if an assistive technology connected, so a
+    /// driver can read the tree of a real window. The next frame builds the tree.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn activate_a11y(&mut self) {
+        self.a11y.activate();
+        self.refresh();
+    }
+
+    /// Performs an accessibility action on a node as if an assistive technology requested it.
+    #[cfg(all(not(target_family = "wasm"), any(test, feature = "test-support")))]
+    pub fn dispatch_a11y_action(&mut self, request: accesskit::ActionRequest, cx: &mut App) {
+        self.handle_a11y_action(request, cx);
+    }
+
     #[cfg(not(target_family = "wasm"))]
     pub(crate) fn handle_a11y_action(&mut self, request: accesskit::ActionRequest, cx: &mut App) {
         // Take listeners out temporarily so the closures can borrow Window
